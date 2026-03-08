@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>🌙 Nuestro Mundo</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+    --bg-dark: #070b1a;      
+    --card-bg: #0d1b3e;     
+    --accent-light: #4cc9f0; 
+    --text-white: #e0f2fe;   
+}
+
+body {
+    font-family: 'Playfair Display', serif;
+    background: radial-gradient(circle at top, #162447 0%, #070b1a 100%);
+    color: var(--text-white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+    padding-bottom: 120px; /* Espacio extra para el reproductor en móviles */
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent; /* Quita el recuadro azul al tocar en móviles */
+}
+
+/* --- Contenedor Principal Responsivo --- */
+.screen { 
+    display: none; 
+    width: 100%; 
+    max-width: 450px; /* Optimizado para el ancho de un A34 */
+    animation: fadeIn 0.8s ease; 
+}
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --- Sobre (Ajustado para pantallas pequeñas) --- */
+.env-box {
+    position: relative;
+    width: 260px;
+    height: 160px;
+    background: #16213e;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    margin-top: 40px;
+    border: 1px solid rgba(76, 201, 240, 0.2);
+}
+.env-flap {
+    position: absolute;
+    top: 0; width: 0; height: 0;
+    border-left: 130px solid transparent;
+    border-right: 130px solid transparent;
+    border-top: 90px solid #1f305e;
+    z-index: 2;
+    transition: transform 0.8s;
+    transform-origin: top;
+}
+.open .env-flap { transform: rotateX(180deg); }
+
+/* --- Botones --- */
+.btn-nav {
+    background: rgba(76, 201, 240, 0.1);
+    color: var(--accent-light);
+    border: 1px solid var(--accent-light);
+    padding: 12px 20px;
+    width: 100%;
+    margin: 8px 0;
+    border-radius: 12px;
+    font-family: 'Dancing Script';
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: 0.3s;
+    touch-action: manipulation; /* Mejora la respuesta táctil */
+}
+.btn-nav:active { background: var(--accent-light); color: var(--bg-dark); transform: scale(0.98); }
+
+/* --- Galería de Fotos --- */
+.polaroid-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding: 15px 0;
+}
+.polaroid {
+    background: white;
+    padding: 10px 10px 30px 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    transform: rotate(var(--r));
+    width: 95%;
+    margin: 0 auto;
+}
+.polaroid img { width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; }
+.polaroid-title {
+    color: #333;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* --- Carta (Mejor lectura en celular) --- */
+.letter-card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(76, 201, 240, 0.2);
+    box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+    width: 100%;
+}
+.letter-content {
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.title-blue { 
+    font-family: 'Dancing Script', cursive; 
+    font-size: 2.2rem; 
+    color: var(--accent-light); 
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+/* --- REPRODUCTOR VISIBLE (Ajustado para Samsung A34) --- */
+#music-player {
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    max-width: 350px;
+    background: rgba(13, 27, 62, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--accent-light);
+    border-radius: 30px;
+    padding: 8px 15px;
+    display: none; 
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+}
+.player-info { display: flex; align-items: center; gap: 8px; }
+.music-icon { font-size: 1.2rem; animation: pulse 2s infinite; }
+.song-name { font-size: 0.85rem; font-family: 'Dancing Script'; color: var(--accent-light); }
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- Media Queries para pantallas muy pequeñas --- */
+@media (max-width: 360px) {
+    .title-blue { font-size: 1.8rem; }
+    .env-box { width: 220px; height: 140px; }
+    .env-flap { border-left-width: 110px; border-right-width: 110px; }
+    .song-name { font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<audio id="miAudio" src="Iris.mp3" loop></audio>
+
+<div id="music-player">
+    <div class="player-info">
+        <span class="music-icon">🎵</span>
+        <span class="song-name">Goo Goo Dolls - Iris</span>
+    </div>
+    <button onclick="toggleMusic()" id="btn-play" style="background:transparent; border:none; color:white; font-size:1.2rem; cursor:pointer; padding: 5px 10px;">⏸️</button>
+</div>
+
+<div class="screen active" id="scr-envelope">
+    <h1 class="title-blue" style="margin-top: 30px;">Para mi amor 💙</h1>
+    <div class="env-box" id="envelope" onclick="openEnvelope()">
+        <div class="env-flap"></div>
+        <div style="position:absolute; top:70px; left:50%; transform:translateX(-50%); z-index:3; font-size:1.8rem;">💙</div>
+    </div>
+    <p style="margin-top:25px; opacity:0.7; font-size: 0.9rem;">Toca para abrir</p>
+</div>
+
+<div class="screen" id="scr-menu">
+    <h2 class="title-blue">¿Qué quieres ver hoy?</h2>
+    <div style="width: 90%; margin-top: 20px;">
+        <button class="btn-nav" onclick="showScreen('scr-gallery')">📸 Nuestra Galería</button>
+        <button class="btn-nav" onclick="showScreen('scr-letter')">📜 Leer tu Carta</button>
+    </div>
+</div>
+
+<div class="screen" id="scr-gallery">
+    <h2 class="title-blue">Momentos Especiales</h2>
+    <div class="polaroid-container">
+        <div class="polaroid" style="--r: -1deg;">
+            <img src="shared image (1).jpeg" alt="Foto 1" onerror="this.src='https://via.placeholder.com/400x400/0d1b3e/4cc9f0?text=Foto+1'">
+            <div class="polaroid-title">Mi novia con su coca🥤</div>
+        </div>
+        <div class="polaroid" style="--r: 1deg;">
+            <img src="shared image (2).jpeg" alt="Foto 2" onerror="this.src='https://via.placeholder.com/400x400/0d1b3e/4cc9f0?text=Foto+2'">
+            <div class="polaroid-title">Mi novia conmigo💙</div>
+        </div>
+    </div>
+    <button class="btn-nav" style="font-size: 1.1rem; width: auto; margin-top: 20px;" onclick="showScreen('scr-menu')">⬅ Volver al menú</button>
+</div>
+
+<div class="screen" id="scr-letter">
+    <div class="letter-card">
+        <h2 class="title-blue">Mi amorcito,</h2>
+
+        <p style="line-height:1.8; margin-bottom:15px;">Feliz Womens days miamorrrr,quiero darte las gracias por llegar ami vidaaaa por ser una mujer tan maravillosa tan unicaaa, tan tuuu me siento afortunado de tener una mujer como tu en en mi vida,nunca olvides lo mucho que te amo miamor y que me importas muchote
+
+   
+
+        <p style="line-height:1.8;">felicitarte hoy mi niña por el esfuerzo que haces por intentar seguir adelante apesar de los problemas que tienes eres una mujer increible nunca lo olvides, se que lograras todos tus objetivos porque
+
+             apesar de tanta dificultad sigues adelante y si me lo permites quiero estar a tu lado para
+
+              celebrar cada uno de tus logros .Recuerdalo siempre miamooor:
+
+         </p>
+
+          <div style="padding:15px; background:rgba(255,255,255,0.05); border-left:3px solid var(--accent-light); font-style:italic; margin:15px 0;">
+
+            ERES UNA PERSONA FUERTE ,VALIENTE Y SOBRE TODO UNICA Y MARAVILLOSA ESTOY MUY ORGULLOS DE TI
+
+               MI PRINCESA HERMOSA  .FELIZ DIA AMORCITO DE MI VIDA TE AMO MXOTEE BESOOOOS
+
+        </div>
+        <p style="text-align: right; font-family: 'Dancing Script'; font-size: 1.8rem; color: var(--accent-light); margin-top:15px;">Con mucho Amor Tu niño, Axel 💙</p>
+    </div>
+    <button class="btn-nav" style="font-size: 1.1rem; width: auto; margin-top: 20px;" onclick="showScreen('scr-menu')">⬅ Volver al menú</button>
+</div>
+
+<script>
+const audio = document.getElementById('miAudio');
+const player = document.getElementById('music-player');
+const btnPlay = document.getElementById('btn-play');
+
+function openEnvelope() {
+    document.getElementById('envelope').classList.add('open');
+    player.style.display = 'flex';
+    audio.play().catch(e => console.log("Audio play"));
+    
+    setTimeout(() => {
+        showScreen('scr-menu');
+    }, 1000);
+}
+
+function toggleMusic() {
+    if (audio.paused) {
+        audio.play();
+        btnPlay.innerText = "⏸️";
+    } else {
+        audio.pause();
+        btnPlay.innerText = "▶️";
+    }
+}
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
